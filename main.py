@@ -37,6 +37,13 @@ def main():
     with open(out, "w", encoding="utf-8") as handle:
         handle.write(text)
     os.chmod(out, 0o644)
+    # Read-back verification: the bytes on disk must be exactly the
+    # intended entry, and the mode must be 0644. This guard only reads
+    # and asserts; it never modifies the written text.
+    with open(out, "rb") as handle:
+        written = handle.read()
+    assert written == text.encode("utf-8"), "entry.txt does not match intended text"
+    assert (os.stat(out).st_mode & 0o777) == 0o644, "entry.txt mode must be 0644"
 
 
 if __name__ == "__main__":
